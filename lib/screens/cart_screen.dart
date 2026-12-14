@@ -1,6 +1,5 @@
-// Langkah 6 — Halaman Keranjang
-// Halaman ini harus bereaksi saat data berubah, sehingga memakai Consumer.
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/cart_provider.dart';
@@ -10,6 +9,12 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rupiah = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
+
     return Scaffold(
       appBar: AppBar(title: const Text('Keranjang Saya')),
       body: Consumer<CartProvider>(
@@ -23,15 +28,16 @@ class CartScreen extends StatelessWidget {
                         itemCount: cart.items.length,
                         itemBuilder: (context, index) {
                           final item = cart.items[index];
+
                           return ListTile(
                             title: Text(item.name),
-                            // TODO(Tugas 3 - wajib): Format Rupiah (sama seperti di Katalog).
-                            subtitle: Text('Rp ${item.price}'),
-                            // TODO(Tugas 1b - wajib): Hapus per item — bagian tampilan.
-                            // Tambahkan properti trailing berupa IconButton dengan
-                            // ikon tempat sampah (Icons.delete) yang memanggil
-                            // cart.removeItem(item). Selesai jika item hilang dari
-                            // daftar dan total harga ikut berkurang.
+                            subtitle: Text(rupiah.format(item.price)),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () {
+                                cart.removeItem(item);
+                              },
+                            ),
                           );
                         },
                       ),
@@ -43,10 +49,11 @@ class CartScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      // TODO(Tugas 3 - wajib): Format Rupiah untuk total harga.
-                      'Total: Rp ${cart.totalPrice}',
+                      'Total: ${rupiah.format(cart.totalPrice)}',
                       style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     FilledButton(
                       onPressed: cart.items.isEmpty ? null : cart.clearCart,
